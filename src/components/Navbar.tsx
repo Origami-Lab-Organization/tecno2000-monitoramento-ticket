@@ -1,15 +1,13 @@
 'use client';
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
-import { Wrench, PlusCircle, List, Truck } from 'lucide-react';
+import { Wrench, Zap } from 'lucide-react';
 
 export default function Navbar() {
   const pathname = usePathname();
 
   const navItems = [
-    { href: '/assistencias', label: 'Assistências', icon: List },
-    { href: '/motoristas', label: 'Por Motorista', icon: Truck },
-    { href: '/assistencias/nova', label: 'Nova AT', icon: PlusCircle },
+    { href: '/occorrencias', label: 'Ocorrências', icon: Zap },
   ];
 
   return (
