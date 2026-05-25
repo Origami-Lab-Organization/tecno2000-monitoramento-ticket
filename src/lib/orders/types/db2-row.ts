@@ -5,7 +5,6 @@ export interface DB2Row {
   DT_EMISSAO: Date | null;
   DT_ULT_FINALIZA: Date | null;
   RAZAO_SOCIAL: string | null;
-  FANTASIA: string | null;
   CGC: string | null;
   CIDADE: string | null;
   SIGLA_ESTADO: string | null;

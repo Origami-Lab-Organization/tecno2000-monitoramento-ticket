@@ -17,7 +17,6 @@ interface Occurrence {
   dt_emissao: string | null;
   dt_ult_finaliza: string | null;
   razao_social: string | null;
-  fantasia: string | null;
   cgc: string | null;
   cidade: string | null;
   sigla_estado: string | null;
@@ -53,7 +52,7 @@ export default function Occurrences() {
     try {
       setSyncing(true);
       setError(null);
-      const res = await fetch('/api/orders');
+      const res = await fetch('/api/orders/occurrences', { method: 'POST' });
       if (!res.ok) throw new Error('Erro ao sincronizar');
       await loadOccurrences();
     } catch (err) {
@@ -116,7 +115,7 @@ export default function Occurrences() {
                   {/* Ocorrência */}
                   <div>
                     <h3 className="text-sm font-semibold text-slate-600 uppercase tracking-wide mb-4">
-                      Ocorrência
+                      Dados da Ocorrência
                     </h3>
                     <dl className="space-y-3">
                       <div>
@@ -137,7 +136,7 @@ export default function Occurrences() {
                   {/* Motorista */}
                   <div>
                     <h3 className="text-sm font-semibold text-slate-600 uppercase tracking-wide mb-4">
-                      Motorista
+                      Dados do Motorista
                     </h3>
                     <dl className="space-y-3">
                       <div>
@@ -164,7 +163,7 @@ export default function Occurrences() {
                   {/* Documento */}
                   <div>
                     <h3 className="text-sm font-semibold text-slate-600 uppercase tracking-wide mb-4">
-                      Documento
+                      Dados do Documento Fiscal
                     </h3>
                     <dl className="space-y-3">
                       <div>
@@ -185,11 +184,11 @@ export default function Occurrences() {
                   {/* Pedido (DB2) */}
                   <div>
                     <h3 className="text-sm font-semibold text-slate-600 uppercase tracking-wide mb-4">
-                      Pedido (DB2)
+                      Dados do Pedido
                     </h3>
                     <dl className="space-y-3">
                       <div>
-                        <dt className="text-xs text-slate-500 uppercase">NRO Pedido</dt>
+                        <dt className="text-xs text-slate-500 uppercase">N. Pedido</dt>
                         <dd className="text-sm font-medium text-slate-900">
                           {occ.nro_pedido || '—'}
                         </dd>
@@ -216,7 +215,7 @@ export default function Occurrences() {
                   {/* Cliente (DB2) */}
                   <div className="md:col-span-2">
                     <h3 className="text-sm font-semibold text-slate-600 uppercase tracking-wide mb-4">
-                      Cliente (DB2)
+                      Dados do Cliente
                     </h3>
                     <dl className="grid md:grid-cols-3 gap-3">
                       <div>
@@ -232,12 +231,6 @@ export default function Occurrences() {
                         </dd>
                       </div>
                       <div>
-                        <dt className="text-xs text-slate-500 uppercase">Fantasia</dt>
-                        <dd className="text-sm text-slate-700">
-                          {occ.fantasia || '—'}
-                        </dd>
-                      </div>
-                      <div>
                         <dt className="text-xs text-slate-500 uppercase">Cidade</dt>
                         <dd className="text-sm text-slate-700">
                           {occ.cidade || '—'}
@@ -247,12 +240,6 @@ export default function Occurrences() {
                         <dt className="text-xs text-slate-500 uppercase">Estado</dt>
                         <dd className="text-sm text-slate-700">
                           {occ.sigla_estado || '—'}
-                        </dd>
-                      </div>
-                      <div>
-                        <dt className="text-xs text-slate-500 uppercase">Registrado em</dt>
-                        <dd className="text-sm text-slate-700">
-                          {new Date(occ.created_at).toLocaleDateString('pt-BR')}
                         </dd>
                       </div>
                     </dl>

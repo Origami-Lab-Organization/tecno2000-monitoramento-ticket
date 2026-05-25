@@ -3,6 +3,19 @@ import { EnrichedOrder } from '../../orders/types/enriched-order';
 
 let tableReady = false;
 
+export async function getExistingDocumentNumbers(): Promise<Set<string>> {
+  try {
+    const { rows } = await withConnection((client) =>
+      client.query<{ document_number: string | null }>(
+        'SELECT DISTINCT document_number FROM orders WHERE document_number IS NOT NULL',
+      ),
+    );
+    return new Set(rows.map((r) => r.document_number).filter((d) => d !== null) as string[]);
+  } catch {
+    return new Set();
+  }
+}
+
 export async function ensureTable(): Promise<void> {
   if (tableReady) return;
   await withConnection((client) =>
@@ -18,7 +31,6 @@ export async function ensureTable(): Promise<void> {
         dt_emissao             DATE,
         dt_ult_finaliza        DATE,
         razao_social           VARCHAR(70),
-        fantasia               VARCHAR(70),
         cgc                    VARCHAR(18),
         cidade                 VARCHAR(60),
         sigla_estado           VARCHAR(5),
@@ -47,8 +59,8 @@ export async function saveOccurrences(orders: EnrichedOrder[]): Promise<number> 
         `INSERT INTO orders (
           document_number, driver_name, driver_phone, driver_tags,
           nro_pedido, lote, dt_emissao, dt_ult_finaliza,
-          razao_social, fantasia, cgc, cidade, sigla_estado
-        ) VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10, $11, $12, $13)
+          razao_social, cgc, cidade, sigla_estado
+        ) VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10, $11, $12)
         RETURNING id`,
         [
           order.documentNumber,
@@ -60,7 +72,6 @@ export async function saveOccurrences(orders: EnrichedOrder[]): Promise<number> 
           order.dtEmissao,
           order.dtUltFinaliza,
           order.razaoSocial,
-          order.fantasia,
           order.cgc,
           order.cidade,
           order.siglaEstado,

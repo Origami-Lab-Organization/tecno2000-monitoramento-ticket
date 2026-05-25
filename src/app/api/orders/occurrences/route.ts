@@ -1,4 +1,5 @@
 import { withConnection } from '@/lib/postgres/db';
+import { syncOrders } from '@/lib/orders/sync';
 
 export interface OccurrenceRow {
   id: number;
@@ -13,7 +14,6 @@ export interface OccurrenceRow {
   dt_emissao: string | null;
   dt_ult_finaliza: string | null;
   razao_social: string | null;
-  fantasia: string | null;
   cgc: string | null;
   cidade: string | null;
   sigla_estado: string | null;
@@ -37,7 +37,6 @@ export async function GET() {
           ord.dt_emissao,
           ord.dt_ult_finaliza,
           ord.razao_social,
-          ord.fantasia,
           ord.cgc,
           ord.cidade,
           ord.sigla_estado,
@@ -50,6 +49,16 @@ export async function GET() {
     return Response.json(rows);
   } catch (err) {
     const message = err instanceof Error ? err.message : 'Erro ao buscar ocorrências';
+    return Response.json({ error: message }, { status: 500 });
+  }
+}
+
+export async function POST() {
+  try {
+    const result = await syncOrders();
+    return Response.json(result);
+  } catch (err) {
+    const message = err instanceof Error ? err.message : 'Erro interno';
     return Response.json({ error: message }, { status: 500 });
   }
 }

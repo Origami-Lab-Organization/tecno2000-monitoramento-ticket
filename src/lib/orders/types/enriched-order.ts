@@ -13,7 +13,6 @@ export interface EnrichedOrder {
   dtEmissao: Date | null;
   dtUltFinaliza: Date | null;
   razaoSocial: string | null;
-  fantasia: string | null;
   cgc: string | null;
   cidade: string | null;
   siglaEstado: string | null;

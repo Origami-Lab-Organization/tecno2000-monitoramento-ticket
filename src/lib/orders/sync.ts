@@ -1,6 +1,6 @@
 import { fetchOrdersFromApi } from './client/tudo-entregue';
 import { fetchDB2ByNfs } from '../ibmdb2/db/db2';
-import { ensureTable, saveOccurrences } from '../postgres/db/postgres';
+import { ensureTable, getExistingDocumentNumbers, saveOccurrences } from '../postgres/db/postgres';
 import { EnrichedOrder } from './types/enriched-order';
 
 export interface SyncResult {
@@ -18,10 +18,20 @@ export async function syncOrders(): Promise<SyncResult> {
     return { saved: 0, message: 'Nenhuma ocorrência encontrada.' };
   }
 
-  // 2. Consulta DB2 — uma única query com todos os NRO_NFS únicos
+  // 2. Verifica quais notas (document_number) já existem no banco
+  const existingDocuments = await getExistingDocumentNumbers();
+
+  // 3. Filtra apenas pedidos com notas novas
+  const newOrders = mapped.filter((order) => !existingDocuments.has(order.documentNumber ?? ''));
+
+  if (newOrders.length === 0) {
+    return { saved: 0, message: 'Todas as notas já foram sincronizadas.' };
+  }
+
+  // 4. Consulta DB2 — uma única query com todos os NRO_NFS únicos
   const nroNfsList = [
     ...new Set(
-      mapped
+      newOrders
         .map((o) => parseInt(o.documentNumber ?? '', 10))
         .filter((n) => !isNaN(n)),
     ),
@@ -29,8 +39,8 @@ export async function syncOrders(): Promise<SyncResult> {
 
   const db2Map = await fetchDB2ByNfs(nroNfsList);
 
-  // 3. Merge API + DB2
-  const enriched: EnrichedOrder[] = mapped.map((order) => {
+  // 5. Merge API + DB2
+  const enriched: EnrichedOrder[] = newOrders.map((order) => {
     const nroNfs = parseInt(order.documentNumber ?? '', 10);
     const db2    = (!isNaN(nroNfs) ? db2Map.get(nroNfs) : undefined) ?? null;
 
@@ -45,14 +55,13 @@ export async function syncOrders(): Promise<SyncResult> {
       dtEmissao:     db2?.DT_EMISSAO              ?? null,
       dtUltFinaliza: db2?.DT_ULT_FINALIZA         ?? null,
       razaoSocial:   db2?.RAZAO_SOCIAL?.trim()    ?? null,
-      fantasia:      db2?.FANTASIA?.trim()        ?? null,
       cgc:           db2?.CGC?.trim()             ?? null,
       cidade:        db2?.CIDADE?.trim()          ?? null,
       siglaEstado:   db2?.SIGLA_ESTADO?.trim()    ?? null,
     };
   });
 
-  // 4. Salva ocorrências no PostgreSQL
+  // 6. Salva ocorrências no PostgreSQL
   const saved = await saveOccurrences(enriched);
   return { saved };
 }

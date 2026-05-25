@@ -19,6 +19,83 @@ function mapOrder(raw: Record<string, unknown>): MappedOrder {
 }
 
 export async function fetchOrdersFromApi(): Promise<MappedOrder[]> {
+  // MOCK DATA - Comentado chamada à API real
+  const mockData = [
+    {
+      Driver: {
+        Name: 'João Silva',
+        PhoneNumber: '11987654321',
+        Tags: 'entrega-urgente',
+      },
+      Documents: [
+        {
+          DocumentNumber: '16780',
+        },
+      ],
+      Occurrences: [
+        {
+          OccurrenceDescription: 'Entrega realizada com sucesso',
+          Observation: 'Cliente não estava no local, deixou com vizinho',
+        },
+        {
+          OccurrenceDescription: 'Assinatura coletada',
+          Observation: 'Assinado pelo responsável',
+        },
+      ],
+    },
+    {
+      Driver: {
+        Name: 'João Silva',
+        PhoneNumber: '11987654321',
+        Tags: 'entrega-urgente',
+      },
+      Documents: [
+        {
+          DocumentNumber: '16783',
+        },
+      ],
+      Occurrences: [
+        {
+          OccurrenceDescription: 'Entrega realizada com sucesso',
+          Observation: 'Cliente não estava no local, deixou com vizinho',
+        },
+        {
+          OccurrenceDescription: 'Assinatura coletada',
+          Observation: 'Assinado pelo responsável',
+        },
+      ],
+    },
+    {
+      Driver: {
+        Name: 'Maria Santos',
+        PhoneNumber: '11998765432',
+        Tags: 'entrega-normal',
+      },
+      Documents: [
+        {
+          DocumentNumber: '16781',
+        },
+      ],
+      Occurrences: [
+        {
+          OccurrenceDescription: 'Entrega em andamento',
+          Observation: 'Saiu para entrega às 14:30',
+        },
+        {
+          OccurrenceDescription: 'Tentativa de entrega',
+          Observation: 'Cliente não atendeu porta',
+        },
+        {
+          OccurrenceDescription: 'Entrega agendada',
+          Observation: 'Reagendado para amanhã',
+        },
+      ],
+    },
+  ];
+
+  return mockData.map(mapOrder);
+
+  /* COMENTADO - Chamada real à API
   const baseUrl      = process.env.TUDO_ENTREGUE_BASE_URL;
   const appKey       = process.env.TUDO_ENTREGUE_APP_KEY;
   const requesterKey = process.env.TUDO_ENTREGUE_REQUESTER_KEY;
@@ -40,4 +117,5 @@ export async function fetchOrdersFromApi(): Promise<MappedOrder[]> {
 
   const raw: Record<string, unknown>[] = await res.json();
   return raw.map(mapOrder);
+  */
 }

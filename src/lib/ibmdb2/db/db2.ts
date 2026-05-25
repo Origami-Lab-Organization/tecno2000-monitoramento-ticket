@@ -13,7 +13,6 @@ export async function fetchDB2ByNfs(nroNfsList: number[]): Promise<Map<number, D
       p.DT_EMISSAO,
       p.DT_ULT_FINALIZA,
       c.RAZAO_SOCIAL,
-      c.FANTASIA,
       c.CGC,
       c.CIDADE,
       c.SIGLA_ESTADO
