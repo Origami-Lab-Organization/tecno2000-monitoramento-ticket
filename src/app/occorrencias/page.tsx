@@ -6,7 +6,6 @@ import Navbar from '@/components/Navbar';
 
 interface Occurrence {
   id: number;
-  occurrence_id: number;
   occurrence_description: string | null;
   observation: string | null;
   driver_name: string | null;
@@ -120,12 +119,6 @@ export default function Occurrences() {
                       Ocorrência
                     </h3>
                     <dl className="space-y-3">
-                      <div>
-                        <dt className="text-xs text-slate-500 uppercase">ID</dt>
-                        <dd className="text-sm font-medium text-slate-900">
-                          {occ.occurrence_id}
-                        </dd>
-                      </div>
                       <div>
                         <dt className="text-xs text-slate-500 uppercase">Descrição</dt>
                         <dd className="text-sm text-slate-700">

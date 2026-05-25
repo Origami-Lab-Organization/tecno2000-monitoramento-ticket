@@ -12,7 +12,6 @@ function mapOrder(raw: Record<string, unknown>): MappedOrder {
     driverTags: (driver.Tags as string | null) ?? null,
     documentNumber: (firstDoc.DocumentNumber as string | null) ?? null,
     occurrences: occurrences.map((occ) => ({
-      ID: (occ.ID as number | null) ?? null,
       OccurrenceDescription: (occ.OccurrenceDescription as string | null) ?? null,
       Observation: (occ.Observation as string | null) ?? null,
     })),

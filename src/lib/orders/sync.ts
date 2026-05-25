@@ -1,6 +1,6 @@
 import { fetchOrdersFromApi } from './client/tudo-entregue';
 import { fetchDB2ByNfs } from '../ibmdb2/db/db2';
-import { ensureTable, fetchExistingIds, saveOccurrences } from '../postgres/db/postgres';
+import { ensureTable, saveOccurrences } from '../postgres/db/postgres';
 import { EnrichedOrder } from './types/enriched-order';
 
 export interface SyncResult {
@@ -14,30 +14,14 @@ export async function syncOrders(): Promise<SyncResult> {
   // 1. Busca pedidos com ocorrências na API
   const mapped = await fetchOrdersFromApi();
 
-  // 2. Descarta ocorrências já existentes no PostgreSQL
-  const allIds = mapped
-    .flatMap((o) => o.occurrences.map((occ) => occ.ID))
-    .filter((id): id is number => id !== null);
-
-  const existingIds = await fetchExistingIds(allIds);
-
-  const ordersWithNew = mapped
-    .map((order) => ({
-      ...order,
-      occurrences: order.occurrences.filter(
-        (occ) => occ.ID !== null && !existingIds.has(occ.ID),
-      ),
-    }))
-    .filter((order) => order.occurrences.length > 0);
-
-  if (ordersWithNew.length === 0) {
-    return { saved: 0, message: 'Nenhuma nova ocorrência.' };
+  if (mapped.length === 0) {
+    return { saved: 0, message: 'Nenhuma ocorrência encontrada.' };
   }
 
-  // 3. Consulta DB2 — uma única query com todos os NRO_NFS únicos
+  // 2. Consulta DB2 — uma única query com todos os NRO_NFS únicos
   const nroNfsList = [
     ...new Set(
-      ordersWithNew
+      mapped
         .map((o) => parseInt(o.documentNumber ?? '', 10))
         .filter((n) => !isNaN(n)),
     ),
@@ -45,8 +29,8 @@ export async function syncOrders(): Promise<SyncResult> {
 
   const db2Map = await fetchDB2ByNfs(nroNfsList);
 
-  // 4. Merge API + DB2
-  const enriched: EnrichedOrder[] = ordersWithNew.map((order) => {
+  // 3. Merge API + DB2
+  const enriched: EnrichedOrder[] = mapped.map((order) => {
     const nroNfs = parseInt(order.documentNumber ?? '', 10);
     const db2    = (!isNaN(nroNfs) ? db2Map.get(nroNfs) : undefined) ?? null;
 
@@ -68,7 +52,7 @@ export async function syncOrders(): Promise<SyncResult> {
     };
   });
 
-  // 5. Salva novas ocorrências no PostgreSQL
+  // 4. Salva ocorrências no PostgreSQL
   const saved = await saveOccurrences(enriched);
   return { saved };
 }

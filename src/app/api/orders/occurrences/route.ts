@@ -2,7 +2,6 @@ import { withConnection } from '@/lib/postgres/db';
 
 export interface OccurrenceRow {
   id: number;
-  occurrence_id: number;
   occurrence_description: string | null;
   observation: string | null;
   driver_name: string | null;
@@ -24,7 +23,29 @@ export interface OccurrenceRow {
 export async function GET() {
   try {
     const { rows } = await withConnection((client) =>
-      client.query<OccurrenceRow>('SELECT * FROM occurrences ORDER BY created_at DESC'),
+      client.query<OccurrenceRow>(`
+        SELECT
+          o.id,
+          o.occurrence_description,
+          o.observation,
+          ord.driver_name,
+          ord.driver_phone,
+          ord.driver_tags,
+          ord.document_number,
+          ord.nro_pedido,
+          ord.lote,
+          ord.dt_emissao,
+          ord.dt_ult_finaliza,
+          ord.razao_social,
+          ord.fantasia,
+          ord.cgc,
+          ord.cidade,
+          ord.sigla_estado,
+          o.created_at
+        FROM occurrences o
+        JOIN orders ord ON o.order_id = ord.id
+        ORDER BY o.created_at DESC
+      `),
     );
     return Response.json(rows);
   } catch (err) {
